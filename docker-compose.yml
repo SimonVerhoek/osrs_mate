@@ -1,0 +1,12 @@
+services:
+  dps-backend:
+    build:
+      context: ./services/dps-backend
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - /app/node_modules
+      - ./services/dps-backend:/app
+    environment:
+      NODE_ENV: development
