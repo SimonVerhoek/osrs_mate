@@ -1,16 +1,28 @@
 /** @type {import('next').NextConfig} */
+const path = require('path');
+
 const nextConfig = {
   reactStrictMode: true,
   
-  // API-only configuration
+  // Explicitly disable export mode and basePath from external calculator
   output: 'standalone',
+  basePath: '',
   
-  // Only compile API routes, exclude frontend components  
-  pageExtensions: ['ts', 'tsx'],
-  
-  // Disable image optimization (API-only)
+  // Disable image optimization that might conflict with external calculator
   images: {
-    unoptimized: true
+    unoptimized: true,
+    domains: ['runescape.wiki', 'oldschool.runescape.wiki'],
+  },
+  
+  webpack: (config) => {
+    // TEMPORARY FIX: Submodule has incorrect import path in PlayerContainer.tsx
+    // This should be removed when the submodule fixes the import from 
+    // 'src/app/components/player/WikiSyncButton' to '@/app/components/player/WikiSyncButton'
+    // Issue: Line 8 in externals/osrs-dps-calc/src/app/components/player/PlayerContainer.tsx
+    config.resolve.alias['src/app/components/player/WikiSyncButton'] = 
+      path.resolve(__dirname, 'externals/osrs-dps-calc/src/app/components/player/WikiSyncButton.tsx');
+    
+    return config;
   }
 }
 

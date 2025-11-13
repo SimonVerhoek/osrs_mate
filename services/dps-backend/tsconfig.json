@@ -23,6 +23,9 @@
     "paths": {
       "@/*": [
         "externals/osrs-dps-calc/src/*"
+      ],
+      "src/app/components/player/WikiSyncButton": [
+        "externals/osrs-dps-calc/src/app/components/player/WikiSyncButton.tsx"
       ]
     },
     "plugins": [
@@ -40,8 +43,6 @@
   "exclude": [
     "node_modules",
     "externals/osrs-dps-calc/jest.config.ts",
-    "externals/osrs-dps-calc/src/tests/**/*",
-    "externals/osrs-dps-calc/src/app/**/*",
-    "externals/osrs-dps-calc/src/state.tsx"
+    "externals/osrs-dps-calc/src/tests/**/*"
   ]
 }
