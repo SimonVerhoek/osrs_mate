@@ -1,6 +1,6 @@
 .PHONY: update-dps build-dps update-and-build-dps
 
-SUBMODULE_PATH = externals/osrs-dps-calc
+SUBMODULE_PATH = services/dps-backend/externals/osrs-dps-calc
 NVM_DIR := $(HOME)/.nvm
 
 update-dps:
@@ -19,7 +19,7 @@ update-dps:
 
 build-dps:
 	@echo "🔨 Building Weirdgloop DPS project..."
-	cd externals/osrs-dps-calc && \
+	cd $(SUBMODULE_PATH) && \
 	bash -c '\
 	  export NVM_DIR="$(NVM_DIR)"; \
 	  [ -s "$$NVM_DIR/nvm.sh" ] && \. "$$NVM_DIR/nvm.sh"; \

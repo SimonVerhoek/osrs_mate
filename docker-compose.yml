@@ -6,7 +6,11 @@ services:
     ports:
       - "3000:3000"
     volumes:
+      # Exclude node_modules and .next from bind mount for better performance
       - /app/node_modules
+      - /app/.next
+      # Mount entire service directory (includes nested submodule)
       - ./services/dps-backend:/app
     environment:
       NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: 1

@@ -1,31 +1,36 @@
 # syntax=docker/dockerfile:1.4
-ARG NODE_VERSION=22.17
+ARG NODE_VERSION=18.17.0
 FROM node:${NODE_VERSION}-alpine AS base
 
 WORKDIR /app
+
+# Copy package files and install dependencies
 COPY package*.json ./
 RUN npm install
 
-COPY . .
+# Copy Next.js configuration files
+COPY tsconfig.json next.config.js ./
+
+# Copy nested submodule and source code
+COPY externals/ ./externals/
+COPY pages/ ./pages/
 
 #########################################
-# Build stage (optional)
-# Express doesn't "build" but you could run transpilers here
+# Build stage
+# Compile Next.js application with TypeScript
 #########################################
 FROM base AS build
-# For example, if using TypeScript:
-# RUN npm run build
-# Otherwise this stage just passes files through
+
+# Build the Next.js application
+RUN npm run build
 
 #########################################
 # Development stage
 #########################################
 FROM base AS dev
-# Install nodemon globally for hot reload
-RUN npm install -g nodemon
 
 EXPOSE 3000
-CMD ["nodemon", "server.js"]
+CMD ["npm", "run", "dev"]
 
 #########################################
 # Production stage
@@ -33,12 +38,17 @@ CMD ["nodemon", "server.js"]
 FROM node:${NODE_VERSION}-alpine AS production
 WORKDIR /app
 
-# Copy only package.json and package-lock.json to install prod deps
+# Copy package files and install production dependencies
 COPY package*.json ./
 RUN npm install --production
 
-# Copy source code from build stage
-COPY --from=build /app ./
+# Copy built application from build stage
+COPY --from=build /app/.next ./.next
+COPY --from=build /app/public ./public
+COPY --from=build /app/next.config.js ./
+
+# Copy externals directory for runtime access
+COPY --from=build /app/externals ./externals
 
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["npm", "run", "start"]
