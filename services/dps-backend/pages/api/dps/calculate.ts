@@ -2,6 +2,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import PlayerVsNPCCalc from '@/lib/PlayerVsNPCCalc';
 import type { Player } from '@/types/Player';
 import type { Monster } from '@/types/Monster';
+import { validateAndInitializeMonster } from '../../utils/monsterUtils';
 
 /**
  * @swagger
@@ -64,8 +65,11 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       return res.status(400).json({ error: 'Player and monster data required' });
     }
 
+    // Validate and initialize monster with inputs if missing
+    const validatedMonster = validateAndInitializeMonster(monster);
+
     // Create calculator instance
-    const calc = new PlayerVsNPCCalc(player as Player, monster as Monster, opts);
+    const calc = new PlayerVsNPCCalc(player as Player, validatedMonster, opts);
 
     // Calculate DPS and related stats
     const dps = calc.getDps();

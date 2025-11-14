@@ -163,6 +163,30 @@ export const getStaticProps: GetStaticProps = async () => {
               message: { type: 'string', description: 'Error message' }
             },
             required: ['error']
+          },
+          Pagination: {
+            type: 'object',
+            properties: {
+              page: { type: 'number', description: 'Current page number' },
+              limit: { type: 'number', description: 'Items per page' },
+              total: { type: 'number', description: 'Total number of items' },
+              pages: { type: 'number', description: 'Total number of pages' }
+            },
+            required: ['page', 'limit', 'total', 'pages']
+          },
+          Equipment: {
+            type: 'object',
+            properties: {
+              name: { type: 'string', description: 'Item name' },
+              id: { type: 'number', description: 'Item ID' },
+              version: { type: 'string', description: 'Item version' },
+              slot: { type: 'string', description: 'Equipment slot' },
+              image: { type: 'string', description: 'Item image URL' },
+              speed: { type: 'number', description: 'Attack speed' },
+              category: { type: 'string', description: 'Equipment category' },
+              isTwoHanded: { type: 'boolean', description: 'Whether item is two-handed' }
+            },
+            required: ['name', 'id']
           }
         }
       }
