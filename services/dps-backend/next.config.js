@@ -22,6 +22,10 @@ const nextConfig = {
     config.resolve.alias['src/app/components/player/WikiSyncButton'] = 
       path.resolve(__dirname, 'externals/osrs-dps-calc/src/app/components/player/WikiSyncButton.tsx');
     
+    // FIX: Comprehensive webpack alias for all @/* paths to resolve import issues
+    // This ensures that all @/* imports from the submodule work correctly at runtime
+    config.resolve.alias['@'] = path.resolve(__dirname, 'externals/osrs-dps-calc/src');
+    
     return config;
   }
 }

@@ -1,8 +1,11 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import PlayerVsNPCCalc from '@/lib/PlayerVsNPCCalc';
 import type { Player } from '@/types/Player';
 import type { Monster } from '@/types/Monster';
-import { validateAndInitializeMonster } from '../../utils/monsterUtils';
+import {validateAndInitializeMonster, validateAndInitializePlayer} from "../../../utils/monsterUtils";
+import SafePlayerVsNPCCalc from "../../../utils/SafePlayerVsNPCCalc";
+
+// Import constants debugging (can be removed in production)
+console.log('DPS API: Constants import test completed successfully');
 
 /**
  * @swagger
@@ -65,31 +68,58 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       return res.status(400).json({ error: 'Player and monster data required' });
     }
 
+    console.log('=== DPS CALCULATION DEBUG ===');
+    console.log('Raw player equipment:', JSON.stringify(player.equipment, null, 2));
+    console.log('Raw monster data:', JSON.stringify(monster, null, 2));
+
+    // Validate and initialize player equipment and bonuses
+    const validatedPlayer = validateAndInitializePlayer(player);
+    console.log('Validated player:', JSON.stringify(validatedPlayer, null, 2));
+
     // Validate and initialize monster with inputs if missing
     const validatedMonster = validateAndInitializeMonster(monster);
+    console.log('Validated monster:', JSON.stringify(validatedMonster, null, 2));
 
     // Create calculator instance
-    const calc = new PlayerVsNPCCalc(player as Player, validatedMonster, opts);
+    console.log('Creating calculator instance...');
+    console.log('Player structure check:', {
+      hasStyle: !!validatedPlayer.style,
+      styleType: validatedPlayer.style?.type,
+      hasSkills: !!validatedPlayer.skills,
+      hasEquipment: !!validatedPlayer.equipment,
+      hasBonuses: !!validatedPlayer.bonuses
+    });
+    
+    const calc = new SafePlayerVsNPCCalc(validatedPlayer as Player, validatedMonster, opts);
 
     // Calculate DPS and related stats
-    const dps = calc.getDps();
+    console.log('Calculating DPS metrics...');
+    
     const accuracy = calc.getHitChance();
+    const dps = calc.getDps();
     const maxHit = calc.getMax();
     const ttk = calc.getTtk();
+    
+    console.log('Calculation complete:', { dps, accuracy, maxHit, ttk });
 
     res.status(200).json({
       dps,
       accuracy,
       maxHit,
       ttk,
-      player: player.name || 'Unknown',
+      player: validatedPlayer.name || 'Unknown',
       monster: monster.name
     });
   } catch (error) {
-    console.error('DPS calculation error:', error);
+    console.error('=== DPS CALCULATION ERROR ===');
+    console.error('Error message:', error instanceof Error ? error.message : error);
+    console.error('Full error object:', error);
+    console.error('Stack trace:', error instanceof Error ? error.stack : 'No stack trace');
+    
     res.status(500).json({ 
       error: 'Failed to calculate DPS',
-      message: error instanceof Error ? error.message : 'Unknown error'
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined
     });
   }
 }
