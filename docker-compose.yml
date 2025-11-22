@@ -1,16 +1,56 @@
 services:
-  dps-backend:
-    build:
-      context: ./services/dps-backend
-      target: dev
+  agent_service:
+    build: services/agent_service
     ports:
-      - "3000:3000"
+      - "8000:8000"
     volumes:
-      # Exclude node_modules and .next from bind mount for better performance
-      - /app/node_modules
-      - /app/.next
-      # Mount entire service directory (includes nested submodule)
-      - ./services/dps-backend:/app
-    environment:
-      NODE_ENV: development
-      NEXT_TELEMETRY_DISABLED: 1
+      - ./services/agent_service/app:/src/app
+      # TODO: add as actual packages
+      - ./packages/http_client:/src/app/packages/http_client
+      - ./packages/dps_client:/src/app/packages/dps_client
+    command: poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - .env
+
+  dps_api:
+    build: services/dps_api
+    ports:
+      - "8010:8000"
+    volumes:
+      - ./services/dps_api/app:/src/app
+      # TODO: add as actual packages
+      - ./packages/http_client:/src/app/packages/http_client
+      - ./packages/dps_client:/src/app/packages/dps_client
+    command: poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    env_file:
+      - .env
+
+#  llm_llama_31_8b:
+#    build: services/llm_lama_31_8b
+#    restart: always
+#    ports:
+#      - "11434:11434"
+#    volumes:
+#      - ~/.ollama:/root/.ollama
+#    environment:
+#      # Optional: tweak memory
+#      OLLAMA_NUM_PARALLEL: 1
+#      OLLAMA_MAX_QUEUE: 8
+#      OLLAMA_FLASH_ATTENTION: 1  # optimized for M1/M2 GPU
+
+
+#  dps-backend:
+#    build:
+#      context: ./services/dps-backend
+#      target: dev
+#    ports:
+#      - "3000:3000"
+#    volumes:
+#      # Exclude node_modules and .next from bind mount for better performance
+#      - /app/node_modules
+#      - /app/.next
+#      # Mount entire service directory (includes nested submodule)
+#      - ./services/dps-backend:/app
+#    environment:
+#      NODE_ENV: development
+#      NEXT_TELEMETRY_DISABLED: 1

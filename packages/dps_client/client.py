@@ -1,7 +1,3 @@
-from typing import Any, Literal
-
-import httpx
-
 from packages.dps_client.pagination import fetch_all_pages
 from packages.dps_client.schemas.dps_calculation import (
     DPSCalculationRequest,
@@ -9,12 +5,10 @@ from packages.dps_client.schemas.dps_calculation import (
 )
 from packages.dps_client.schemas.equipment import Equipment, EquipmentListResponse
 from packages.dps_client.schemas.monster import Monster, MonsterListResponse
+from packages.http_client import HTTPClientBase
 
 
-DPS_API_BASE_URL = "http://localhost:3000"
-
-
-class DPSBackendClient:
+class DPSBackendClient(HTTPClientBase):
     """Async client for interacting with the DPS calculation backend API.
 
     This client provides methods to list and retrieve equipment, monsters, and perform
@@ -24,14 +18,6 @@ class DPSBackendClient:
         equipment_categories (list[str]): Cached list of valid equipment categories.
         monster_attributes (list[str]): Cached list of valid monster attributes.
     """
-
-    def __init__(self, base_url: str) -> None:
-        """Initialize the DPS backend client.
-
-        Args:
-            base_url (str): The base URL of the DPS API server.
-        """
-        self._client = httpx.AsyncClient(base_url=base_url)
 
     async def prefetch_data(self) -> None:
         """Prefetch static data from the DPS API.
@@ -44,53 +30,6 @@ class DPSBackendClient:
         """
         self.equipment_categories = await self.list_equipment_categories()
         self.monster_attributes = await self.list_monster_attributes()
-
-    async def _request(
-        self,
-        method: Literal["GET", "POST"],
-        path: str,
-        params: dict | None = None,
-        json: dict | None = None,
-    ) -> dict[str, Any] | None:
-        req_params = {}
-        if method == "GET" and params:
-            req_params = {"params": params}
-        elif method == "POST":
-            req_params = {"json": json}
-
-        resp = await self._client.request(
-            method=method, url=f"{DPS_API_BASE_URL}{path}", **req_params
-        )
-
-        try:
-            resp.raise_for_status()
-            data = resp.json()
-
-            from pprint import pprint
-
-            print()
-            print()
-            print("request url:")
-            pprint(resp.url)
-            pprint(data)
-            print()
-            print()
-
-            return data
-        except httpx.HTTPStatusError as e:
-            from pprint import pprint
-
-            print()
-            print()
-            pprint(e)
-            print()
-            print()
-
-    async def _get(self, path: str, params: dict | None = None):
-        return await self._request(method="GET", path=path, params=params)
-
-    async def _post(self, path: str, json: dict | None = None):
-        return await self._request(method="POST", path=path, json=json)
 
     # -----------------------------
     # Equipment
@@ -265,14 +204,6 @@ class DPSBackendClient:
         """
         data = await self._post("/api/dps/calculate", json=req.model_dump())
         return DPSCalculationResponse(**data)
-
-    async def close(self) -> None:
-        """Close the HTTP client and clean up resources.
-
-        Should be called when the client is no longer needed to properly
-        close network connections.
-        """
-        await self._client.aclose()
 
 
 # async def main():

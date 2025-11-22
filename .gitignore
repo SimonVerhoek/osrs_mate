@@ -54,3 +54,7 @@ node_modules
 # Claude code
 private_plans
 .plan*.md
+
+# Pants workspace files
+.pants.d/
+.pants.local/

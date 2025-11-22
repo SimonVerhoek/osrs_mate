@@ -1,0 +1,13 @@
+[GLOBAL]
+pants_version = "2.29.0"
+backend_packages = [
+  "pants.backend.python",
+  "pants.backend.python.lint.black",
+  "pants.backend.python.lint.isort",
+]
+
+[source]
+root_patterns = ["services/*/app"]
+
+[python]
+interpreter_constraints = ["==3.13.*"]
