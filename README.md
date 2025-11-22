@@ -78,7 +78,7 @@ The API provides several endpoints for OSRS combat calculations:
 
 - **Equipment API** (`/api/equipment`) - Search equipment, calculate bonuses
 - **Monster API** (`/api/monsters`) - Monster database and raid scaling
-- **DPS Calculation API** (`/api/dps`) - Core DPS calculations and comparisons  
+- **DPS Calculation API** (`/api/dps`) - Core DPS calculations and comparisons
 - **Hit Calculation API** (`/api/hit`) - Accuracy and damage distribution
 
 See `private_plans/dps_backend_setup.md` for detailed API specifications.

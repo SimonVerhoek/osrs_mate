@@ -40,7 +40,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
 
   try {
     const categories = getEquipmentCategories();
-    
+
     res.status(200).json({
       categories
     });

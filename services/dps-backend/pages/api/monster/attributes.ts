@@ -40,7 +40,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
 
   try {
     const attributes = getMonsterAttributes();
-    
+
     res.status(200).json({
       attributes
     });

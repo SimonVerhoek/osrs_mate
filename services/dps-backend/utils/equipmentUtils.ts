@@ -35,17 +35,17 @@ export function filterEquipment(equipment: EquipmentPiece[], params: EquipmentSe
     if (params.name && !item.name.toLowerCase().includes(params.name.toLowerCase())) {
       return false;
     }
-    
+
     // Category filter
     if (params.category && item.category !== params.category) {
       return false;
     }
-    
+
     // Slot filter
     if (params.slot && item.slot !== params.slot) {
       return false;
     }
-    
+
     return true;
   });
 }
@@ -56,10 +56,10 @@ export function filterEquipment(equipment: EquipmentPiece[], params: EquipmentSe
 export function searchEquipment(params: EquipmentSearchParams): PaginatedResponse<EquipmentPiece> {
   const allEquipment = getCompleteEquipment();
   const filteredEquipment = filterEquipment(allEquipment, params);
-  
+
   const page = Math.max(1, params.page || 1);
   const limit = Math.min(100, Math.max(1, params.limit || 50));
-  
+
   return paginateResults(filteredEquipment, page, limit);
 }
 

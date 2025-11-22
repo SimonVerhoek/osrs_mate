@@ -9,7 +9,7 @@ export function getConstants() {
   if (constantsCache) {
     return constantsCache;
   }
-  
+
   try {
     // Load constants using absolute path to avoid tsconfig path mapping issues
     const constantsPath = require.resolve('../externals/osrs-dps-calc/src/lib/constants');
@@ -36,15 +36,15 @@ export function getAlwaysMaxHitMonsters() {
 export function ensureConstantsAvailable() {
   try {
     const constants = getConstants();
-    
+
     if (constants.ALWAYS_MAX_HIT_MONSTERS) {
       // Inject into global scope for the submodule to access
       (global as any).ALWAYS_MAX_HIT_MONSTERS = constants.ALWAYS_MAX_HIT_MONSTERS;
-      
+
       // Also try to patch the module cache for the path the submodule is trying to use
       const Module = require('module');
       const originalResolve = Module._resolveFilename;
-      
+
       Module._resolveFilename = function(request: string, parent: any, isMain: boolean) {
         // Intercept requests for the constants module and redirect to our cached version
         if (request.includes('@/lib/constants') || request.includes('lib/constants')) {
@@ -53,13 +53,13 @@ export function ensureConstantsAvailable() {
         }
         return originalResolve.call(this, request, parent, isMain);
       };
-      
+
       console.log('Constants patching completed');
       return true;
     }
   } catch (error) {
     console.error('Failed to patch constants:', error);
   }
-  
+
   return false;
 }

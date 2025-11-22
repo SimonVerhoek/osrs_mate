@@ -143,7 +143,7 @@ const spec = createSwaggerSpec({
         MonsterImmunities: {
           type: 'object',
           properties: {
-            burn: { 
+            burn: {
               type: 'string',
               enum: ['Weak', 'Normal', 'Strong'],
               nullable: true,
@@ -199,7 +199,7 @@ const spec = createSwaggerSpec({
               items: { type: 'string' },
               description: 'Monster attributes (demon, dragon, undead, etc.)'
             },
-            weakness: { 
+            weakness: {
               allOf: [{ '$ref': '#/components/schemas/MonsterWeakness' }],
               nullable: true
             },

@@ -74,7 +74,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(200).json(equipment);
   } catch (error) {
     console.error('Get equipment by ID error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to get equipment',
       message: error instanceof Error ? error.message : 'Unknown error'
     });

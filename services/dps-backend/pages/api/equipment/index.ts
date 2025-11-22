@@ -114,7 +114,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(200).json(result);
   } catch (error) {
     console.error('Equipment search error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to search equipment',
       message: error instanceof Error ? error.message : 'Unknown error'
     });

@@ -151,7 +151,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(200).json(result);
   } catch (error) {
     console.error('Monster search error:', error);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Failed to search monsters',
       message: error instanceof Error ? error.message : 'Unknown error'
     });

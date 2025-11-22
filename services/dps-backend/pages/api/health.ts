@@ -25,7 +25,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
  *                   format: date-time
  */
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
-  res.status(200).json({ 
+  res.status(200).json({
     status: 'ok',
     service: 'dps-backend',
     timestamp: new Date().toISOString()

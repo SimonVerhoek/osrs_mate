@@ -30,25 +30,25 @@ function loadConstants() {
 export function injectConstants(): boolean {
   try {
     const constants = loadConstants();
-    
+
     // Only inject if constants are successfully loaded
     if (constants.ALWAYS_MAX_HIT_MONSTERS && constants.GUARANTEED_ACCURACY_MONSTERS && constants.ONE_HIT_MONSTERS) {
       // Inject into global scope (used by webpack at runtime)
       (global as any).ALWAYS_MAX_HIT_MONSTERS = constants.ALWAYS_MAX_HIT_MONSTERS;
       (global as any).GUARANTEED_ACCURACY_MONSTERS = constants.GUARANTEED_ACCURACY_MONSTERS;
       (global as any).ONE_HIT_MONSTERS = constants.ONE_HIT_MONSTERS;
-      
+
       // Also inject other constants that might be needed
       (global as any).IMMUNE_TO_MAGIC_DAMAGE_NPC_IDS = constants.IMMUNE_TO_MAGIC_DAMAGE_NPC_IDS;
       (global as any).IMMUNE_TO_MELEE_DAMAGE_NPC_IDS = constants.IMMUNE_TO_MELEE_DAMAGE_NPC_IDS;
       (global as any).IMMUNE_TO_RANGED_DAMAGE_NPC_IDS = constants.IMMUNE_TO_RANGED_DAMAGE_NPC_IDS;
-      
+
       return true;
     }
   } catch (error) {
     console.warn('Constants injection failed:', error.message);
   }
-  
+
   return false;
 }
 
@@ -63,7 +63,7 @@ export function getConstants() {
  * Check if constants are available in the global scope
  */
 export function areConstantsAvailable(): boolean {
-  return !!(global as any).ALWAYS_MAX_HIT_MONSTERS && 
-         !!(global as any).GUARANTEED_ACCURACY_MONSTERS && 
+  return !!(global as any).ALWAYS_MAX_HIT_MONSTERS &&
+         !!(global as any).GUARANTEED_ACCURACY_MONSTERS &&
          !!(global as any).ONE_HIT_MONSTERS;
 }

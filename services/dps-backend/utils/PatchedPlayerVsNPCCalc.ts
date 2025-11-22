@@ -16,21 +16,21 @@ export class PatchedPlayerVsNPCCalc extends PlayerVsNPCCalc {
   constructor(player: Player, monster: Monster, opts?: any) {
     // Inject constants into the module scope before calling super
     const moduleScope = require('../externals/osrs-dps-calc/src/lib/PlayerVsNPCCalc');
-    
+
     // Patch all constants at the module level
     Object.keys(constants).forEach(key => {
       if (!moduleScope[key]) {
         moduleScope[key] = constants[key];
       }
     });
-    
+
     // Also patch global scope as fallback
     Object.keys(constants).forEach(key => {
       if (!(global as any)[key]) {
         (global as any)[key] = constants[key];
       }
     });
-    
+
     super(player, monster, opts);
   }
 }

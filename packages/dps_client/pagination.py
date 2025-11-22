@@ -7,7 +7,7 @@ async def fetch_all_pages(
     page_arg: str = "page",
     limit_arg: str = "limit",
     limit: int = 50,
-    **kwargs
+    **kwargs,
 ) -> list[Any]:
     """
     Fetch all pages from a paginated endpoint.

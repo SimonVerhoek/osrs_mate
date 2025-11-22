@@ -145,7 +145,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       }
       const validStyles = ['stab', 'slash', 'crush', 'magic', 'ranged'];
       if (!validStyles.includes(style.toLowerCase())) {
-        return res.status(400).json({ 
+        return res.status(400).json({
           error: 'Invalid style. Must be one of: ' + validStyles.join(', ')
         });
       }

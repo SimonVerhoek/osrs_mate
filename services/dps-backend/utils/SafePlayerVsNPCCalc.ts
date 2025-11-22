@@ -17,11 +17,11 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
 
   constructor(player: Player, monster: Monster, opts?: any) {
     super(player, monster, opts);
-    
+
     // Try to inject constants for the submodule to use
     injectConstants();
   }
-  
+
   getHitChance(): number {
     if (this._cachedHitChance !== undefined) {
       return this._cachedHitChance;
@@ -44,12 +44,12 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
     this._cachedHitChance = this.calculateBasicHitChance();
     return this._cachedHitChance;
   }
-  
+
   private getCombatBonus(): number {
     // Get offensive bonuses from equipment
     const weapon = this.player.equipment?.weapon;
     if (!weapon || !weapon.offensive) return 0;
-    
+
     const styleType = this.player.style?.type || 'melee';
     switch (styleType) {
       case 'ranged':
@@ -70,10 +70,10 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
         );
     }
   }
-  
+
   private getMonsterDefenceBonus(): number {
     if (!this.monster.defensive) return 0;
-    
+
     const styleType = this.player.style?.type || 'melee';
     switch (styleType) {
       case 'ranged':
@@ -94,11 +94,11 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
         );
     }
   }
-  
+
   private getPrayerMultiplier(): number {
     // Simplified prayer calculation
     if (!this.player.prayers || this.player.prayers.length === 0) return 1.0;
-    
+
     // Basic prayer bonuses (simplified)
     let multiplier = 1.0;
     for (const prayer of this.player.prayers) {
@@ -112,7 +112,7 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
     }
     return multiplier;
   }
-  
+
   private getStyleMultiplier(): number {
     const stance = this.player.style?.stance || 'Accurate';
     switch (stance.toLowerCase()) {
@@ -126,7 +126,7 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
         return 1.0;
     }
   }
-  
+
   getDps(): number {
     if (this._cachedDps !== undefined) {
       return this._cachedDps;
@@ -149,7 +149,7 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
     this._cachedDps = this.calculateBasicDps();
     return this._cachedDps;
   }
-  
+
   getAttackSpeed(): number {
     // Get weapon attack speed, default to 4 ticks
     const weapon = this.player.equipment?.weapon;
@@ -158,7 +158,7 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
     }
     return 4; // Default attack speed
   }
-  
+
   getMax(): number {
     if (this._cachedMaxHit !== undefined) {
       return this._cachedMaxHit;
@@ -181,7 +181,7 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
     this._cachedMaxHit = this.calculateBasicMaxHit();
     return this._cachedMaxHit;
   }
-  
+
   getTtk(): number {
     if (this._cachedTtk !== undefined) {
       return this._cachedTtk;
@@ -209,31 +209,31 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
   private calculateBasicHitChance(): number {
     const attackLevel = this.player.skills.atk + (this.player.boosts?.atk || 0);
     const attackBonus = this.getCombatBonus();
-    
+
     const effectiveAttackLevel = Math.floor(attackLevel * this.getPrayerMultiplier() * this.getStyleMultiplier());
     const maxAttackRoll = (effectiveAttackLevel + 8) * (attackBonus + 64);
-    
+
     const defenceLevel = this.monster.skills.def || 1;
     const defenceBonus = this.getMonsterDefenceBonus();
     const maxDefenceRoll = (defenceLevel + 9) * (defenceBonus + 64);
-    
+
     let hitChance;
     if (maxAttackRoll > maxDefenceRoll) {
       hitChance = 1 - (maxDefenceRoll + 2) / (2 * (maxAttackRoll + 1));
     } else {
       hitChance = maxAttackRoll / (2 * (maxDefenceRoll + 1));
     }
-    
+
     return Math.max(0, Math.min(1, hitChance));
   }
 
   private calculateBasicMaxHit(): number {
     const strengthLevel = this.player.skills.str + (this.player.boosts?.str || 0);
     const strengthBonus = this.player.equipment?.weapon?.bonuses?.str || 0;
-    
+
     const effectiveStrengthLevel = Math.floor(strengthLevel * this.getPrayerMultiplier() * this.getStyleMultiplier());
     const baseDamage = Math.floor(0.5 + effectiveStrengthLevel * (strengthBonus + 64) / 640);
-    
+
     return Math.max(baseDamage, strengthBonus > 0 ? 1 : 0);
   }
 
@@ -241,21 +241,21 @@ export class SafePlayerVsNPCCalc extends PlayerVsNPCCalc {
     const maxHit = this.calculateBasicMaxHit();
     const hitChance = this.calculateBasicHitChance();
     const attackSpeed = this.getAttackSpeed();
-    
+
     const averageDamage = (maxHit / 2) * hitChance;
     const dps = averageDamage / (attackSpeed * 0.6);
-    
+
     return Math.max(0, dps);
   }
 
   private calculateBasicTtk(): number {
     const monsterHp = this.monster.inputs?.monsterCurrentHp || this.monster.skills.hp || 1;
     const dps = this.calculateBasicDps();
-    
+
     if (dps <= 0) {
       return 999;
     }
-    
+
     return Math.max(0, monsterHp / dps);
   }
 }

@@ -89,17 +89,17 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       hasEquipment: !!validatedPlayer.equipment,
       hasBonuses: !!validatedPlayer.bonuses
     });
-    
+
     const calc = new SafePlayerVsNPCCalc(validatedPlayer as Player, validatedMonster, opts);
 
     // Calculate DPS and related stats
     console.log('Calculating DPS metrics...');
-    
+
     const accuracy = calc.getHitChance();
     const dps = calc.getDps();
     const maxHit = calc.getMax();
     const ttk = calc.getTtk();
-    
+
     console.log('Calculation complete:', { dps, accuracy, maxHit, ttk });
 
     res.status(200).json({
@@ -115,8 +115,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     console.error('Error message:', error instanceof Error ? error.message : error);
     console.error('Full error object:', error);
     console.error('Stack trace:', error instanceof Error ? error.stack : 'No stack trace');
-    
-    res.status(500).json({ 
+
+    res.status(500).json({
       error: 'Failed to calculate DPS',
       message: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : undefined

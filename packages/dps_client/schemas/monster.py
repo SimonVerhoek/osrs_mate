@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from ai.services.schemas.pagination import Pagination
+from packages.dps_client.schemas.pagination import Pagination
 
 
 class Monster(BaseModel):

@@ -29,7 +29,7 @@ export interface PaginatedResponse<T> {
  */
 export function getCompleteMonsters(): Monster[] {
   const monsters = getMonsters(); // Returns Omit<Monster, 'inputs'>[]
-  
+
   return monsters.map(monster => ({
     ...monster,
     inputs: { ...INITIAL_MONSTER_INPUTS } // Add missing inputs property
@@ -62,25 +62,25 @@ export function filterMonsters(monsters: Monster[], params: MonsterSearchParams)
     if (params.name && !monster.name.toLowerCase().includes(params.name.toLowerCase())) {
       return false;
     }
-    
+
     // Combat level range
     const combatLevel = calculateCombatLevel(monster);
     if (params.combat_level_min && combatLevel < params.combat_level_min) return false;
     if (params.combat_level_max && combatLevel > params.combat_level_max) return false;
-    
+
     // Attributes filter (monster must have ALL specified attributes)
     if (params.attributes && params.attributes.length > 0) {
-      const hasAllAttributes = params.attributes.every(attr => 
+      const hasAllAttributes = params.attributes.every(attr =>
         monster.attributes.includes(attr as MonsterAttribute)
       );
       if (!hasAllAttributes) return false;
     }
-    
+
     // Combat style filter
     if (params.style && monster.style !== params.style) {
       return false;
     }
-    
+
     return true;
   });
 }
@@ -91,7 +91,7 @@ export function filterMonsters(monsters: Monster[], params: MonsterSearchParams)
 export function paginateResults<T>(items: T[], page: number, limit: number): PaginatedResponse<T> {
   const offset = (page - 1) * limit;
   const paginatedItems = items.slice(offset, offset + limit);
-  
+
   return {
     data: paginatedItems,
     pagination: {
@@ -109,10 +109,10 @@ export function paginateResults<T>(items: T[], page: number, limit: number): Pag
 export function searchMonsters(params: MonsterSearchParams): PaginatedResponse<Monster> {
   const allMonsters = getCompleteMonsters();
   const filteredMonsters = filterMonsters(allMonsters, params);
-  
+
   const page = Math.max(1, params.page || 1);
   const limit = Math.min(100, Math.max(1, params.limit || 50));
-  
+
   return paginateResults(filteredMonsters, page, limit);
 }
 
@@ -190,7 +190,7 @@ const DEFAULT_MONSTER_INPUTS = {
  */
 export function validateAndInitializeMonster(monster: any): Monster {
   console.log('Validating monster:', monster.name);
-  
+
   // Create a copy to avoid mutating the original
   const validatedMonster = { ...monster };
 
@@ -283,29 +283,29 @@ export function validateAndInitializeMonster(monster: any): Monster {
  */
 export function validateAndInitializePlayer(player: any): any {
   console.log('Validating player equipment...');
-  
+
   const validatedPlayer = { ...player };
-  
+
   if (validatedPlayer.equipment) {
     const equipment = validatedPlayer.equipment;
-    
+
     // Convert empty objects to null for equipment slots
     Object.keys(equipment).forEach(slot => {
       if (equipment[slot] && typeof equipment[slot] === 'object') {
         // If it's an empty object or has no meaningful properties, set to null
-        const hasProperties = Object.keys(equipment[slot]).some(key => 
-          equipment[slot][key] !== null && 
-          equipment[slot][key] !== undefined && 
+        const hasProperties = Object.keys(equipment[slot]).some(key =>
+          equipment[slot][key] !== null &&
+          equipment[slot][key] !== undefined &&
           equipment[slot][key] !== ''
         );
-        
+
         if (!hasProperties) {
           console.log(`Converting empty equipment slot ${slot} to null`);
           equipment[slot] = null;
         }
       }
     });
-    
+
     // Ensure all required equipment slots exist
     const requiredSlots = ['weapon', 'ammo', 'head', 'cape', 'neck', 'body', 'legs', 'hands', 'feet', 'ring'];
     requiredSlots.forEach(slot => {
@@ -330,7 +330,7 @@ export function validateAndInitializePlayer(player: any): any {
       ring: null
     };
   }
-  
+
   // Initialize player style if missing
   if (!validatedPlayer.style) {
     console.log('Initializing missing player style');
@@ -339,7 +339,7 @@ export function validateAndInitializePlayer(player: any): any {
       stance: 'Accurate'
     };
   }
-  
+
   // Initialize player skills if missing
   if (!validatedPlayer.skills) {
     console.log('Initializing missing player skills');
@@ -355,7 +355,7 @@ export function validateAndInitializePlayer(player: any): any {
       herblore: 99
     };
   }
-  
+
   // Initialize player boosts if missing
   if (!validatedPlayer.boosts) {
     console.log('Initializing missing player boosts');
@@ -371,23 +371,23 @@ export function validateAndInitializePlayer(player: any): any {
       herblore: 0
     };
   }
-  
+
   // Initialize player spells if missing
   if (validatedPlayer.spell === undefined) {
     validatedPlayer.spell = null;
   }
-  
+
   // Initialize player prayers if missing
   if (!validatedPlayer.prayers) {
     console.log('Initializing missing player prayers');
     validatedPlayer.prayers = [];
   }
-  
+
   // Initialize attack speed if missing
   if (!validatedPlayer.attackSpeed) {
     validatedPlayer.attackSpeed = 4; // Default attack speed
   }
-  
+
   // Initialize player buffs if missing
   if (!validatedPlayer.buffs) {
     console.log('Initializing missing player buffs');
@@ -405,7 +405,7 @@ export function validateAndInitializePlayer(player: any): any {
       usingSunfireRunes: false
     };
   }
-  
+
   // Initialize bonuses if missing (gear bonuses, not combat bonuses)
   if (!validatedPlayer.bonuses) {
     console.log('Initializing missing player bonuses');
@@ -416,7 +416,7 @@ export function validateAndInitializePlayer(player: any): any {
       prayer: 0
     };
   }
-  
+
   // Initialize defensive stats if missing
   if (!validatedPlayer.defensive) {
     console.log('Initializing missing player defensive stats');
@@ -428,7 +428,7 @@ export function validateAndInitializePlayer(player: any): any {
       ranged: 0
     };
   }
-  
+
   // Initialize offensive stats if missing
   if (!validatedPlayer.offensive) {
     console.log('Initializing missing player offensive stats');
@@ -440,7 +440,7 @@ export function validateAndInitializePlayer(player: any): any {
       ranged: 0
     };
   }
-  
+
   console.log('Player validation complete');
   return validatedPlayer;
 }
@@ -450,8 +450,8 @@ export function validateAndInitializePlayer(player: any): any {
  */
 export function getMonsterAttributes(): string[] {
   return [
-    'demon', 'dragon', 'fiery', 'flying', 'golem', 'kalphite', 
-    'leafy', 'penance', 'rat', 'shade', 'spectral', 'undead', 
+    'demon', 'dragon', 'fiery', 'flying', 'golem', 'kalphite',
+    'leafy', 'penance', 'rat', 'shade', 'spectral', 'undead',
     'vampyre_1', 'vampyre_2', 'vampyre_3', 'xerician'
   ];
 }

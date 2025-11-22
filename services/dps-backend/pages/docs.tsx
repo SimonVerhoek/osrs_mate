@@ -160,7 +160,7 @@ export const getStaticProps: GetStaticProps = async () => {
           MonsterImmunities: {
             type: 'object',
             properties: {
-              burn: { 
+              burn: {
                 type: 'string',
                 enum: ['Weak', 'Normal', 'Strong'],
                 nullable: true,
@@ -216,7 +216,7 @@ export const getStaticProps: GetStaticProps = async () => {
                 items: { type: 'string' },
                 description: 'Monster attributes (demon, dragon, undead, etc.)'
               },
-              weakness: { 
+              weakness: {
                 allOf: [{ '$ref': '#/components/schemas/MonsterWeakness' }],
                 nullable: true
               },

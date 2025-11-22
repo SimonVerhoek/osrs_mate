@@ -13,7 +13,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
         description: 'Health check endpoint'
       },
       calculate: {
-        method: 'POST', 
+        method: 'POST',
         path: '/api/dps/calculate',
         description: 'Calculate DPS for player vs monster',
         bodyExample: {
